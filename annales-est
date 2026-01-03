@@ -1,0 +1,170 @@
+annales-ect/
+├── index.html
+├── style.css
+├── script.js
+└── data.js
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Annales ECT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>📘 Annales Prépa ECT</h1>
+  <p>Toutes les annales ECT – BCE & Ecricome</p>
+</header>
+
+<section class="filters">
+  <select id="matiere">
+    <option value="">Toutes les matières</option>
+    <option value="Management">Management</option>
+    <option value="Economie-Droit">Économie-Droit</option>
+    <option value="Maths">Maths</option>
+  </select>
+
+  <select id="banque">
+    <option value="">Toutes les banques</option>
+    <option value="BCE">BCE</option>
+    <option value="Ecricome">Ecricome</option>
+  </select>
+
+  <select id="annee">
+    <option value="">Toutes les années</option>
+  </select>
+</section>
+
+<section id="annales"></section>
+
+<footer>
+  <p>Site créé par un étudiant ECT – gratuit et indépendant</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f6f7fb;
+  margin: 0;
+  color: #222;
+}
+
+header {
+  background: #1f3c88;
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+.filters {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding: 20px;
+}
+
+select {
+  padding: 8px;
+  font-size: 14px;
+}
+
+#annales {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 6px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  margin: 0 0 5px 0;
+}
+
+.card a {
+  text-decoration: none;
+  color: #1f3c88;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 13px;
+  color: #555;
+}
+
+const annales = [
+  {
+    matiere: "Management",
+    banque: "BCE",
+    annee: 2023,
+    ecole: "HEC",
+    lien: "pdfs/management_bce_2023_hec.pdf"
+  },
+  {
+    matiere: "Economie-Droit",
+    banque: "Ecricome",
+    annee: 2022,
+    ecole: "NEOMA",
+    lien: "pdfs/eco_droit_ecricome_2022_neoma.pdf"
+  },
+  {
+    matiere: "Maths",
+    banque: "BCE",
+    annee: 2021,
+    ecole: "ESCP",
+    lien: "pdfs/maths_bce_2021_escp.pdf"
+  }
+];
+
+const container = document.getElementById("annales");
+const matiereSelect = document.getElementById("matiere");
+const banqueSelect = document.getElementById("banque");
+const anneeSelect = document.getElementById("annee");
+
+// Remplir les années automatiquement
+[...new Set(annales.map(a => a.annee))]
+  .sort((a, b) => b - a)
+  .forEach(annee => {
+    const option = document.createElement("option");
+    option.value = annee;
+    option.textContent = annee;
+    anneeSelect.appendChild(option);
+  });
+
+function afficherAnnales() {
+  container.innerHTML = "";
+
+  const filtres = annales.filter(a =>
+    (!matiereSelect.value || a.matiere === matiereSelect.value) &&
+    (!banqueSelect.value || a.banque === banqueSelect.value) &&
+    (!anneeSelect.value || a.annee == anneeSelect.value)
+  );
+
+  filtres.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <h3>${a.matiere} – ${a.ecole}</h3>
+      <p>${a.banque} • ${a.annee}</p>
+      <a href="${a.lien}" target="_blank">📄 Télécharger le sujet</a>
+    `;
+    container.appendChild(div);
+  });
+}
+
+matiereSelect.onchange = banqueSelect.onchange = anneeSelect.onchange = afficherAnnales;
+
+afficherAnnales();
